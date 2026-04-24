@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Inventario Fillers · HV</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d5c40;
+    --green-light: #4a8c5c;
+    --green-pale: #c8e6d0;
+    --green-wash: #eef7f1;
+    --cream: #f7f5f0;
+    --warm-white: #fdfcfa;
+    --text-primary: #1a2e22;
+    --text-secondary: #4a6355;
+    --text-muted: #8aaa96;
+    --accent: #d4882a;
+    --accent-light: #fdf0de;
+    --danger: #c0392b;
+    --danger-light: #fdecea;
+    --border: #d6e8dc;
+    --shadow: 0 2px 12px rgba(26,58,42,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,58,42,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-primary);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--green-dark);
+    padding: 48px 20px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--green-pale);
+    border-radius: 50%;
+  }
+  .header-title { color: #fff; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+  .header-main { color: #fff; font-size: 22px; font-weight: 600; margin-top: 2px; }
+  .header-up {
+    background: rgba(255,255,255,0.12);
+    color: var(--green-pale);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .week-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .week-label { color: rgba(255,255,255,0.6); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .week-input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    width: 120px;
+    outline: none;
+  }
+  .week-input::placeholder { color: rgba(255,255,255,0.35); }
+
+  /* ── TABS ── */
+  .tabs {
+    background: var(--green-dark);
+    display: flex;
+    padding: 0 20px 0;
+    gap: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .tab.active {
+    color: var(--green-pale);
+    border-bottom-color: var(--green-pale);
+  }
+
+  /* ── CONTENT ── */
+  .content { padding: 16px 20px 100px; }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--green-dark);
+    line-height: 1;
+  }
+  .stat-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+
+  /* ── INVENTORY CARDS ── */
+  .item-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+    transition: box-shadow 0.15s;
+    cursor: pointer;
+  }
+  .item-card:active { box-shadow: var(--shadow); transform: scale(0.99); }
+  .item-card.low { border-left: 3px solid var(--accent); }
+  .item-card.out { border-left: 3px solid var(--danger); opacity: 0.7; }
+
+  .item-filler { font-weight: 600; font-size: 14px; color: var(--green-dark); }
+  .item-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .item-proveedor { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  
+  .item-right { text-align: right; }
+  .item-qty {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--green-dark);
+  }
+  .item-unit { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  
+  .item-actions { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; }
+  .btn-small {
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ingreso { background: var(--green-wash); border-color: var(--green-pale); color: var(--green-mid); }
+  .btn-consumo { background: var(--accent-light); border-color: #f0c98a; color: #8b5c10; }
+  .btn-ingreso:active { background: var(--green-pale); }
+  .btn-consumo:active { background: #f9d9a0; }
+
+  /* ── FORM PANEL ── */
+  .panel-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,25,15,0.55);
+    z-index: 200;
+    backdrop-filter: blur(4px);
+    align-items: flex-end;
+  }
+  .panel-overlay.open { display: flex; }
+  .panel {
+    background: var(--warm-white);
+    border-radius: 24px 24px 0 0;
+    padding: 0 0 32px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.34,1.26,0.64,1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  
+  .panel-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 12px auto 0;
+  }
+  .panel-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-title { font-size: 16px; font-weight: 600; color: var(--green-dark); }
+  .panel-close {
+    width: 28px; height: 28px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-secondary);
+  }
+  .panel-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--green-light); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--green-dark);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.15s;
+    margin-top: 4px;
+  }
+  .btn-primary:active { background: var(--green-mid); }
+  .btn-primary.consumo-btn { background: #8b5c10; }
+  .btn-primary.consumo-btn:active { background: #6a4610; }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    width: 56px; height: 56px;
+    background: var(--green-dark);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(26,58,42,0.35);
+    cursor: pointer;
+    border: none;
+    z-index: 150;
+    transition: transform 0.15s;
+  }
+  .fab:active { transform: scale(0.92); }
+  .fab-icon { color: #fff; font-size: 24px; line-height: 1; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: var(--warm-white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 20px;
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 10px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .nav-item.active .nav-label { color: var(--green-dark); }
+
+  /* ── MOVIMIENTOS / HISTORIAL ── */
+  .move-item {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .move-type {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .move-type.ingreso { background: var(--green-wash); color: var(--green-mid); }
+  .move-type.consumo { background: var(--accent-light); color: #8b5c10; }
+  .move-filler { font-size: 13px; font-weight: 500; margin-top: 4px; }
+  .move-date { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+  .move-qty { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; }
+  .move-qty.ingreso { color: var(--green-mid); }
+  .move-qty.consumo { color: var(--accent); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--green-dark);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34,1.26,0.64,1);
+    white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-label { font-size: 14px; }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .search-icon { color: var(--text-muted); font-size: 14px; }
+  .search-input {
+    border: none; outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    flex: 1;
+    background: transparent;
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  /* ── CHIP FILTERS ── */
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .chip.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+
+  /* hidden tabs */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-top">
+    <div class="header-logo">
+      <div class="logo-dot"></div>
+      <div>
+        <div class="header-title">Cadena de Suministro</div>
+        <div class="header-main">Fillers HV</div>
+      </div>
+    </div>
+    <div class="header-up">Hoja Verde</div>
+  </div>
+  <div class="week-selector">
+    <span class="week-label">Semana</span>
+    <input class="week-input" type="text" id="weekInput" placeholder="ej. 2026-17" value="2026-17">
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="inventario">Inventario</div>
+  <div class="tab" data-tab="movimientos">Movimientos</div>
+  <div class="tab" data-tab="nuevo">+ Ítem</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- TAB: INVENTARIO -->
+  <div class="tab-pane active" id="pane-inventario">
+    <div class="stats-strip">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-items">0</div>
+        <div class="stat-label">Ítems</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-tallos">0</div>
+        <div class="stat-label">Tallos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-moves">0</div>
+        <div class="stat-label">Movimientos</div>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="searchInput" placeholder="Buscar filler, proveedor, color…">
+    </div>
+
+    <div class="chips" id="filterChips">
+      <div class="chip active" data-filter="TODOS">Todos</div>
+    </div>
+
+    <div id="inventarioList"></div>
+  </div>
+
+  <!-- TAB: MOVIMIENTOS -->
+  <div class="tab-pane" id="pane-movimientos">
+    <div id="movimientosList"></div>
+  </div>
+
+  <!-- TAB: NUEVO ÍTEM -->
+  <div class="tab-pane" id="pane-nuevo">
+    <div class="section-title">Registrar nuevo ítem</div>
+    <div style="background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:14px;">
+      <div class="form-group">
+        <label>Filler</label>
+        <input type="text" id="new-filler" placeholder="Ej. RUSCUS, GERBERA…" list="fillers-list">
+        <datalist id="fillers-list">
+          <option value="RUSCUS"><option value="GERBERA"><option value="CRISANTEMO">
+          <option value="ALSTROEMERIA"><option value="HYPERICUM"><option value="GYPSOPHILA">
+          <option value="CLAVEL"><option value="SNAPDRAGON"><option value="CRAPEDIA">
+          <option value="ROSA SPRAY"><option value="SOLIDAGO"><option value="EUCALIPTO">
+        </datalist>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Color</label>
+          <input type="text" id="new-color" placeholder="Ej. GREEN">
+        </div>
+        <div class="form-group">
+          <label>Longitud (cm)</label>
+          <input type="text" id="new-longitud" placeholder="Ej. 60+">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Proveedor</label>
+        <input type="text" id="new-proveedor" placeholder="Ej. RUMHORA" list="prov-list">
+        <datalist id="prov-list">
+          <option value="RUMHORA"><option value="GRAMOS"><option value="FLOWER SOLUTION">
+          <option value="XANDRADE"><option value="MAGNIFICA"><option value="FLODECOL">
+          <option value="GUSTAVO RAMOS">
+        </datalist>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha ingreso</label>
+          <input type="date" id="new-fecha">
+        </div>
+        <div class="form-group">
+          <label>Cantidad inicial</label>
+          <input type="number" id="new-cantidad" placeholder="tallos" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Observaciones</label>
+        <input type="text" id="new-obs" placeholder="Opcional…">
+      </div>
+      <button class="btn-primary" onclick="agregarItem()">Registrar ítem</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openPanel('ingreso')" title="Registrar movimiento">
+  <span class="fab-icon">+</span>
+</button>
+
+<!-- BOTTOM NAV (just for show, tabs are functional) -->
+<div class="bottom-nav">
+  <div class="nav-item active">
+    <span class="nav-icon">📦</span>
+    <span class="nav-label">Stock</span>
+  </div>
+  <div class="nav-item" onclick="exportarCSV()">
+    <span class="nav-icon">📤</span>
+    <span class="nav-label">Exportar</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('nuevo')">
+    <span class="nav-icon">🌿</span>
+    <span class="nav-label">Nuevo</span>
+  </div>
+</div>
+
+<!-- PANEL: INGRESO / CONSUMO -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel(event)">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-header">
+      <div class="panel-title" id="panelTitle">Registrar Ingreso</div>
+      <div class="panel-close" onclick="closePanel()">✕</div>
+    </div>
+    <div class="panel-body">
+      <div class="form-group">
+        <label>Ítem</label>
+        <select id="p-item">
+          <option value="">Selecciona un ítem…</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" id="p-fecha">
+        </div>
+        <div class="form-group">
+          <label>Cantidad (tallos)</label>
+          <input type="number" id="p-cantidad" placeholder="0" min="1">
+        </div>
+      </div>
+      <div class="form-group" id="p-proveedor-group">
+        <label>Proveedor</label>
+        <input type="text" id="p-proveedor" placeholder="Nombre proveedor" list="prov-list2">
+        <datalist id="prov-list2">
+          <option value="RUMHORA"><option value="GRAMOS"><option value="FLOWER SOLUTION">
+          <option value="XANDRADE"><option value="MAGNIFICA"><option value="FLODECOL">
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label>Observaciones</label>
+        <input type="text" id="p-obs" placeholder="Opcional…">
+      </div>
+      <button class="btn-primary" id="panelBtn" onclick="registrarMovimiento()">Confirmar ingreso</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let currentType = 'ingreso';
+
+const INITIAL_DATA = [
+  { id:1, filler:'RUSCUS', color:'VERDE', longitud:'60+', proveedor:'RUMHORA', fecha:'2026-04-05', cantidad:320, obs:'' },
+  { id:2, filler:'RUSCUS', color:'VERDE', longitud:'50', proveedor:'GRAMOS', fecha:'2026-04-10', cantidad:250, obs:'' },
+  { id:3, filler:'RUSCUS', color:'VERDE', longitud:'70', proveedor:'XANDRADE', fecha:'2026-04-15', cantidad:1000, obs:'' },
+  { id:4, filler:'GERBERA', color:'PINK', longitud:'55', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:330, obs:'' },
+  { id:5, filler:'GERBERA', color:'ORANGE', longitud:'50', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:230, obs:'' },
+  { id:6, filler:'CRISANTEMO', color:'WHITE', longitud:'55', proveedor:'MAGNIFICA', fecha:'2026-04-12', cantidad:250, obs:'' },
+  { id:7, filler:'ALSTROEMERIA', color:'PINK', longitud:'55', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:230, obs:'' },
+  { id:8, filler:'ALSTROEMERIA', color:'WHITE', longitud:'55', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:250, obs:'' },
+  { id:9, filler:'GYPSOPHILA', color:'EXCELLENT', longitud:'70', proveedor:'FLODECOL', fecha:'2026-04-15', cantidad:950, obs:'' },
+  { id:10, filler:'HYPERICUM', color:'GREEN', longitud:'60', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:450, obs:'' },
+  { id:11, filler:'CLAVEL', color:'PINK', longitud:'50', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:450, obs:'' },
+  { id:12, filler:'SNAPDRAGON', color:'PINK', longitud:'55', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:230, obs:'' },
+  { id:13, filler:'ROSA SPRAY', color:'WHITE', longitud:'50', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:1000, obs:'' },
+  { id:14, filler:'ROSA SPRAY', color:'RED', longitud:'50', proveedor:'FLOWER SOLUTION', fecha:'2026-04-15', cantidad:200, obs:'' },
+];
+
+let items = JSON.parse(localStorage.getItem('fillers-items') || 'null') || INITIAL_DATA;
+let moves = JSON.parse(localStorage.getItem('fillers-moves') || '[]');
+let nextId = Math.max(...items.map(i=>i.id), 0) + 1;
+let currentFilter = 'TODOS';
+let searchQ = '';
+
+function save() {
+  localStorage.setItem('fillers-items', JSON.stringify(items));
+  localStorage.setItem('fillers-moves', JSON.stringify(moves));
+}
+
+// ── STATS ──
+function updateStats() {
+  document.getElementById('stat-items').textContent = items.length;
+  const total = items.reduce((s,i) => s + i.cantidad, 0);
+  document.getElementById('stat-tallos').textContent = total >= 1000 ? (total/1000).toFixed(1)+'k' : total;
+  document.getElementById('stat-moves').textContent = moves.length;
+}
+
+// ── CHIPS ──
+function buildChips() {
+  const fillers = [...new Set(items.map(i=>i.filler))].sort();
+  const container = document.getElementById('filterChips');
+  container.innerHTML = `<div class="chip ${currentFilter==='TODOS'?'active':''}" data-filter="TODOS">Todos</div>`;
+  fillers.forEach(f => {
+    container.innerHTML += `<div class="chip ${currentFilter===f?'active':''}" data-filter="${f}">${f}</div>`;
+  });
+  container.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      currentFilter = c.dataset.filter;
+      buildChips();
+      renderInventario();
+    });
+  });
+}
+
+// ── RENDER INVENTARIO ──
+function renderInventario() {
+  updateStats();
+  buildChips();
+  const list = document.getElementById('inventarioList');
+  let filtered = items.filter(i => {
+    const q = searchQ.toLowerCase();
+    const matchQ = !q || i.filler.toLowerCase().includes(q) || i.proveedor.toLowerCase().includes(q) || i.color.toLowerCase().includes(q);
+    const matchF = currentFilter === 'TODOS' || i.filler === currentFilter;
+    return matchQ && matchF;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🌿</div><div class="empty-label">Sin ítems registrados</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(item => {
+    const cls = item.cantidad === 0 ? 'out' : item.cantidad < 100 ? 'low' : '';
+    return `
+    <div class="item-card ${cls}">
+      <div>
+        <div class="item-filler">${item.filler}</div>
+        <div class="item-meta">${item.color} · ${item.longitud} cm</div>
+        <div class="item-proveedor">${item.proveedor} · ${formatDate(item.fecha)}</div>
+        ${item.obs ? `<div class="item-proveedor" style="color:var(--accent);margin-top:2px">📌 ${item.obs}</div>` : ''}
+        <div class="item-actions">
+          <button class="btn-small btn-ingreso" onclick="quickMove(${item.id},'ingreso')">+ Ingreso</button>
+          <button class="btn-small btn-consumo" onclick="quickMove(${item.id},'consumo')">− Consumo</button>
+        </div>
+      </div>
+      <div class="item-right">
+        <div class="item-qty">${item.cantidad.toLocaleString()}</div>
+        <div class="item-unit">tallos</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER MOVIMIENTOS ──
+function renderMovimientos() {
+  const list = document.getElementById('movimientosList');
+  if (!moves.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-label">Sin movimientos aún</div></div>`;
+    return;
+  }
+  const sorted = [...moves].reverse();
+  list.innerHTML = sorted.map(m => `
+    <div class="move-item">
+      <div>
+        <span class="move-type ${m.tipo}">${m.tipo === 'ingreso' ? '⬆ Ingreso' : '⬇ Consumo'}</span>
+        <div class="move-filler">${m.filler}</div>
+        <div class="move-date">${formatDate(m.fecha)} · ${m.proveedor||''}</div>
+        ${m.obs ? `<div class="move-date" style="color:var(--accent)">📌 ${m.obs}</div>` : ''}
+      </div>
+      <div class="move-qty ${m.tipo}">${m.tipo==='ingreso'?'+':'−'}${m.cantidad.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+// ── FORMAT DATE ──
+function formatDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('es-EC', { day:'2-digit', month:'short', year:'2-digit' });
+}
+
+// ── QUICK MOVE (from card) ──
+function quickMove(id, tipo) {
+  currentType = tipo;
+  openPanel(tipo);
+  document.getElementById('p-item').value = id;
+  document.getElementById('p-proveedor-group').style.display = tipo==='ingreso' ? 'block' : 'none';
+}
+
+// ── PANEL ──
+function openPanel(tipo) {
+  currentType = tipo;
+  const overlay = document.getElementById('panelOverlay');
+  overlay.classList.add('open');
+  document.getElementById('panelTitle').textContent = tipo === 'ingreso' ? 'Registrar Ingreso' : 'Registrar Consumo';
+  const btn = document.getElementById('panelBtn');
+  btn.textContent = tipo === 'ingreso' ? 'Confirmar ingreso' : 'Confirmar consumo';
+  btn.className = 'btn-primary' + (tipo==='consumo' ? ' consumo-btn' : '');
+  document.getElementById('p-proveedor-group').style.display = tipo==='ingreso' ? 'block' : 'none';
+  // Populate items
+  const sel = document.getElementById('p-item');
+  sel.innerHTML = '<option value="">Selecciona un ítem…</option>' +
+    items.map(i => `<option value="${i.id}">${i.filler} · ${i.color} · ${i.longitud}cm · ${i.proveedor}</option>`).join('');
+  // Default date today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('p-fecha').value = today;
+  document.getElementById('p-cantidad').value = '';
+  document.getElementById('p-obs').value = '';
+}
+
+function closePanel(e) {
+  if (e && e.target !== document.getElementById('panelOverlay')) return;
+  document.getElementById('panelOverlay').classList.remove('open');
+}
+
+// ── REGISTRAR MOVIMIENTO ──
+function registrarMovimiento() {
+  const itemId = parseInt(document.getElementById('p-item').value);
+  const fecha = document.getElementById('p-fecha').value;
+  const cantidad = parseInt(document.getElementById('p-cantidad').value);
+  const proveedor = document.getElementById('p-proveedor').value;
+  const obs = document.getElementById('p-obs').value.trim();
+
+  if (!itemId || !fecha || !cantidad || cantidad < 1) {
+    toast('⚠ Completa todos los campos requeridos', '#c0392b'); return;
+  }
+  const item = items.find(i => i.id === itemId);
+  if (currentType === 'consumo' && cantidad > item.cantidad) {
+    toast('⚠ Stock insuficiente: ' + item.cantidad + ' tallos', '#c0392b'); return;
+  }
+  if (currentType === 'ingreso') item.cantidad += cantidad;
+  else item.cantidad -= cantidad;
+
+  moves.push({ tipo: currentType, itemId, filler: item.filler, color: item.color, cantidad, fecha, proveedor, obs });
+  save();
+  closePanel();
+  document.getElementById('panelOverlay').classList.remove('open');
+  renderInventario();
+  renderMovimientos();
+  toast(currentType === 'ingreso' ? `✓ +${cantidad} tallos registrados` : `✓ −${cantidad} tallos consumidos`);
+}
+
+// ── AGREGAR ÍTEM ──
+function agregarItem() {
+  const filler = document.getElementById('new-filler').value.trim().toUpperCase();
+  const color = document.getElementById('new-color').value.trim().toUpperCase();
+  const longitud = document.getElementById('new-longitud').value.trim();
+  const proveedor = document.getElementById('new-proveedor').value.trim().toUpperCase();
+  const fecha = document.getElementById('new-fecha').value;
+  const cantidad = parseInt(document.getElementById('new-cantidad').value) || 0;
+  const obs = document.getElementById('new-obs').value.trim();
+
+  if (!filler || !proveedor || !fecha) { toast('⚠ Filler, proveedor y fecha son obligatorios', '#c0392b'); return; }
+
+  items.push({ id: nextId++, filler, color, longitud, proveedor, fecha, cantidad, obs });
+  if (cantidad > 0) {
+    moves.push({ tipo:'ingreso', itemId: nextId-1, filler, color, cantidad, fecha, proveedor, obs: 'Inventario inicial' });
+  }
+  save();
+  ['new-filler','new-color','new-longitud','new-proveedor','new-fecha','new-cantidad','new-obs'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  renderInventario();
+  renderMovimientos();
+  switchTab('inventario');
+  toast('✓ Ítem registrado correctamente');
+}
+
+// ── EXPORTAR CSV ──
+function exportarCSV() {
+  const week = document.getElementById('weekInput').value || 'SEM';
+  let csv = 'PROVEEDOR,FECHA INGRESO,FILLER,COLOR,LONGITUD (CM),CANTIDAD (TALLOS),OBSERVACIONES\n';
+  items.forEach(i => {
+    csv += `"${i.proveedor}","${i.fecha}","${i.filler}","${i.color}","${i.longitud}","${i.cantidad}","${i.obs}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `inventario_fillers_HV_${week}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('✓ CSV exportado');
+}
+
+// ── TOAST ──
+function toast(msg, bg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = bg || 'var(--green-dark)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── TABS ──
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
+  if (name === 'movimientos') renderMovimientos();
+}
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => switchTab(t.dataset.tab));
+});
+
+// ── SEARCH ──
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQ = e.target.value;
+  renderInventario();
+});
+
+// ── INIT ──
+document.getElementById('new-fecha').value = new Date().toISOString().split('T')[0];
+renderInventario();
+</script>
+</body>
+</html>
